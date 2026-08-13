@@ -1,0 +1,15 @@
+# 인증키 — 절대 커밋하지 않는다. 공개 저장소다.
+# .env 하나만 막으면 .env.local·.env.production 같은 변형이 그대로 커밋될 수 있으므로
+# dotenv 계열을 통째로 막고 예시 파일만 되살린다.
+.env
+.env.*
+*.env
+!.env.example
+
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
