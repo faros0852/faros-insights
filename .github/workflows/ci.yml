@@ -1,0 +1,46 @@
+# 푸시·PR마다 테스트를 돌린다.
+#
+# 인증키를 쓰지 않는다. 분석 스크립트는 ECOS·FRED를 호출하지만 테스트는 순수 계산만
+# 검증하므로 키 없이 돈다. 덕분에 포크에서 보낸 PR에서도 그대로 실행된다.
+#
+# 파이썬 버전을 여러 개 돌리는 이유는 README의 "Python 3.10 이상" 주장을 말이 아니라
+# 실행으로 뒷받침하기 위해서다. 3.10에서 깨지면 그 주장이 틀린 것이고, 여기서 잡힌다.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:   # 필요할 때 손으로도 돌릴 수 있게
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false   # 한 버전이 깨져도 나머지 결과를 끝까지 본다
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: 런타임 의존성이 없는지 확인
+        # requirements.txt가 "의존성 없음"이라고 말한다. 주석만 남아 있어야 한다.
+        run: |
+          if grep -vE '^\s*(#|$)' requirements.txt; then
+            echo "::error::requirements.txt에 런타임 의존성이 생겼다. README의 주장과 어긋난다."
+            exit 1
+          fi
+
+      - name: 문법 검사
+        run: python -m compileall -q farosdata analyses tests
+
+      - name: 테스트
+        run: python -m unittest discover -s tests -t . -v

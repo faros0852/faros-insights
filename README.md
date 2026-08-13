@@ -1,5 +1,7 @@
 # faros-insights
 
+[![tests](https://github.com/faros0852/faros-insights/actions/workflows/ci.yml/badge.svg)](https://github.com/faros0852/faros-insights/actions/workflows/ci.yml)
+
 [faros.co](https://faros.co)의 INSIGHT 글에 실린 숫자가 **어떤 원자료에서 어떤 계산으로
 나왔는지**를 코드로 밝힌 저장소입니다.
 
