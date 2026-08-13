@@ -25,7 +25,7 @@
 ## 실행
 
 ```bash
-git clone https://github.com/<org>/faros-insights.git
+git clone https://github.com/faros0852/faros-insights.git
 cd faros-insights
 
 cp .env.example .env      # 키를 채운다 (둘 다 무료)
