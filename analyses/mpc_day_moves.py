@@ -1,6 +1,6 @@
 """「금통위 결정일의 채권시장 반응」 재현 코드.
 
-글: https://faros.co/insights/금통위-결정일-국고3년-반응/
+글: https://faros.co/insights/bok-mpc-decision-day-moves/
 
 한국은행 ECOS의 기준금리(722Y001)와 국고채 최종호가수익률(817Y002)만 쓴다.
 

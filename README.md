@@ -58,7 +58,7 @@ python3 -m unittest discover -s tests -t .
 
 ### `analyses/foreign_flows_vs_fx.py`
 
-> [외국인 주식자금 역대 최대 유출 — 그래도 환율 변동의 11%만 설명한다](https://faros.co/insights/외국인-주식자금-환율-설명력/)
+> [외국인 주식자금 역대 최대 유출 — 그래도 환율 변동의 11%만 설명한다](https://faros.co/insights/foreign-equity-outflows-explain-11pct-of-fx/)
 
 2015년 1월~2026년 6월 국제수지 138개월을 전수로 놓고, 외국인 증권투자 자금이 월별 환율
 변동을 얼마나 설명하는지 계산합니다.
@@ -72,7 +72,7 @@ python3 -m unittest discover -s tests -t .
 
 ### `analyses/ktb_curve_regime.py`
 
-> [일본 10년물 6% 전망 — 그런데 국고채 커브는 이미 6월 9일에 국면을 바꿨다](https://faros.co/insights/국고-30년-커브-국면전환-6월9일/)
+> [일본 10년물 6% 전망 — 그런데 국고채 커브는 이미 6월 9일에 국면을 바꿨다](https://faros.co/insights/ktb-curve-regime-shift-june-9/)
 
 국고채 커브의 국면 전환을 날짜 단위로 특정합니다.
 
@@ -88,7 +88,7 @@ python3 -m unittest discover -s tests -t .
 
 ### `analyses/kospi_fx_correlation.py`
 
-> [코스피가 11% 가까이 빠진 날, 원화가 강해졌다 — '급락일=원화 약세' 공식이 이 여름 꺼졌다](https://faros.co/insights/주가-환율-상관-붕괴/)
+> [코스피가 11% 가까이 빠진 날, 원화가 강해졌다 — '급락일=원화 약세' 공식이 이 여름 꺼졌다](https://faros.co/insights/kospi-fx-correlation-breakdown/)
 
 KOSPI 일간 수익률과 원/달러 일간 변화율의 상관 국면을 2015년부터 전수로 추적합니다.
 
@@ -103,7 +103,7 @@ KOSPI 일간 수익률과 원/달러 일간 변화율의 상관 국면을 2015�
 
 ### `analyses/rights_issue_corrections.py`
 
-> [유상증자 공시 10건 중 7건은 정정본이다 — 고쳐지는 칸은 가격이 아니라 납입일이다](https://faros.co/insights/유상증자-정정공시-전수조사/)
+> [유상증자 공시 10건 중 7건은 정정본이다 — 고쳐지는 칸은 가격이 아니라 일정이다](https://faros.co/insights/rights-issue-correction-census/)
 
 최근 6개월 「주요사항보고서(유상증자결정)」 접수 전체를 받아, 정정본 수백 건의 **원문을
 내려받아** 정정신고 머리말(최초제출일·정정사항 표)을 파싱합니다.
@@ -121,7 +121,7 @@ KOSPI 일간 수익률과 원/달러 일간 변화율의 상관 국면을 2015�
 
 ### `analyses/mpc_day_moves.py`
 
-> [기준금리를 바꾼 날 5번 중 4번, 국고 3년은 ±3bp도 안 움직였다 — 서프라이즈는 결정이 아니라 경로에서 온다](https://faros.co/insights/금통위-결정일-국고3년-반응/)
+> [기준금리를 바꾼 날 5번 중 4번, 국고 3년은 ±3bp도 안 움직였다 — 서프라이즈는 결정이 아니라 경로에서 온다](https://faros.co/insights/bok-mpc-decision-day-moves/)
 
 2024년 이후 금통위 통화정책방향 결정일 전수(21회)의 국고 3년 당일 반응을 평상일 분포와
 비교합니다.
@@ -144,7 +144,7 @@ KOSPI 일간 수익률과 원/달러 일간 변화율의 상관 국면을 2015�
 
 ### `analyses/merger_ratio_census.py`
 
-> [SK 합병비율 1:0.1174540, 소수점 일곱 자리는 산식이 찍었다 — 올해 ±10% 재량을 쓴 상장사는 0곳이다](https://faros.co/insights/합병가액-산식-전수조사/)
+> [SK 합병비율 1:0.1174540, 소수점 일곱 자리는 산식이 찍었다 — 올해 ±10% 재량을 쓴 상장사는 0곳이다](https://faros.co/insights/merger-ratio-formula-census/)
 
 2026년 「주요사항보고서(회사합병결정)」 상장사 원본 97건의 **원문을 전부 내려받아** 합병비율
 분포와 합병가액 산식을 파싱합니다.

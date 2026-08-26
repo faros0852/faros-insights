@@ -1,6 +1,6 @@
 """「일본 10년물 6% 전망 — 그런데 국고채 커브는 이미 6월 9일에 국면을 바꿨다」 재현 코드.
 
-글: https://faros.co/insights/국고-30년-커브-국면전환-6월9일/
+글: https://faros.co/insights/ktb-curve-regime-shift-june-9/
 
 한국은행 ECOS 시장금리(817Y002)와 FRED 일본 장기국채금리만 쓴다.
 

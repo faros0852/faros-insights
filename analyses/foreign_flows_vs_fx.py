@@ -1,6 +1,6 @@
 """「외국인 주식자금 역대 최대 유출 — 그래도 환율 변동의 11%만 설명한다」 재현 코드.
 
-글: https://faros.co/insights/외국인-주식자금-환율-설명력/
+글: https://faros.co/insights/foreign-equity-outflows-explain-11pct-of-fx/
 
 한국은행 ECOS의 국제수지(301Y013)와 일별 원/달러 환율(731Y001)만 쓴다.
 

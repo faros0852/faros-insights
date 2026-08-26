@@ -1,6 +1,6 @@
 """「코스피가 11% 가까이 빠진 날, 원화가 강해졌다」 재현 코드.
 
-글: https://faros.co/insights/주가-환율-상관-붕괴/
+글: https://faros.co/insights/kospi-fx-correlation-breakdown/
 
 한국은행 ECOS의 KOSPI지수(802Y001)와 서울환시 원/달러 종가(731Y003)만 쓴다.
 

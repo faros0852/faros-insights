@@ -1,6 +1,6 @@
 """「유상증자 공시 10건 중 7건은 정정본이다」 재현 코드.
 
-글: https://faros.co/insights/유상증자-정정공시-전수조사/
+글: https://faros.co/insights/rights-issue-correction-census/
 
 금융감독원 DART 공시검색(list.json), 공시서류원본파일(document.xml),
 유상증자 결정 주요정보(piicDecsn.json)만 쓴다.

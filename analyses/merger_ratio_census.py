@@ -1,6 +1,6 @@
 """「2026년 회사합병결정 전수: 합병가액 산식」 재현 코드.
 
-글: https://faros.co/insights/합병가액-산식-전수조사/
+글: https://faros.co/insights/merger-ratio-formula-census/
 
 금융감독원 DART 공시검색(list.json)과 공시서류원본파일(document.xml)만 쓴다.
 
