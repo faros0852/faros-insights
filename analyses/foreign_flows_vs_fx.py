@@ -1,4 +1,4 @@
-"""「외국인 주식자금 역대 최대 유출 — 그래도 환율 변동의 11%만 설명한다」 재현 코드.
+"""「외국인 주식자금 역대 최대 유출 – 그래도 환율 변동의 11%만 설명한다」 재현 코드.
 
 글: https://faros.co/insights/foreign-equity-outflows-explain-11pct-of-fx/
 
