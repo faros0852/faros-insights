@@ -1,4 +1,4 @@
-"""「금통위 결정일의 채권시장 반응」 재현 코드.
+"""「기준금리를 바꾼 날 6번 중 4번, 국고 3년은 ±3bp도 안 움직였다 – 서프라이즈는 결정이 아니라 경로에서 온다」 재현 코드.
 
 글: https://faros.co/insights/bok-mpc-decision-day-moves/
 
@@ -8,6 +8,8 @@
 '금리를 바꾼 날 시장이 움직인다'는 직관과 달리, 변경일의 국고3년은 거의
 움직이지 않는다. 시장을 움직이는 것은 깜짝 결정·동결일의 경로 신호·회의
 사이의 리프라이싱이라는 것이 글의 논지이고, 그 셋을 각각 숫자로 잰다.
+2026-08-27 인상일은 ±3bp 밖(−6.1bp)이지만 방향이 결정과 반대(인상일에
+하락)라, '결정이 아니라 경로가 움직인다'는 논지의 반례가 아니라 실례다.
 
 함정 — 기준금리 일별 계열(722Y001/D)은 영업일이 아니라 달력일 전체를
 돌려준다(주말·휴일 포함). '전영업일 대비 변경'을 채권 영업일 위에서 찾으면
@@ -31,12 +33,13 @@ MPC_DATES를 그 연도까지 확장해야 한다 — 안 하면 시작 시점�
 from __future__ import annotations
 
 from bisect import bisect_left, bisect_right
-from datetime import date
+from datetime import date, datetime
 
 from farosdata import EcosClient
 
-# 글을 쓴 날. 이 시점의 원자료로 아래 숫자들이 나왔다.
-AS_OF = date(2026, 8, 26)
+# 조회 종료일. 글은 8월 26일(8/27 금통위 직전) 시점으로 처음 썼고, 8/27 인상
+# 결과를 반영해 8월 31일 시점으로 갱신했다. 이 시점의 원자료로 아래 숫자들이 나왔다.
+AS_OF = date(2026, 8, 31)
 
 # --- ECOS 코드 -------------------------------------------------------------
 BASE_RATE = "722Y001"                 # 한국은행 기준금리 등 (일)
@@ -51,8 +54,9 @@ START = "20240101"
 # 통화정책방향 결정회의(금통위) 일정 2024~2026 — 전체 24회.
 # 출처: 한국은행 통화정책방향 결정회의 일정
 #   https://www.bok.or.kr/portal/singl/crncyPolicyDrcMtg/listYear.do?mtgSe=A&menuNo=200755&pYear=2024 (·2025·2026)
-#   2026-08-26 확인. AS_OF 이후의 회의(예: 2026-08-27)는 데이터 범위 밖이라
-#   자연히 표에서 빠지고, AS_OF를 올려 재실행하면 자동으로 들어온다.
+#   2026-08-26 확인, 2026-09-02 재확인(변경 없음). AS_OF 이후의 회의(예: 2026-10-22)는
+#   데이터 범위 밖이라 자연히 표에서 빠지고, AS_OF를 올려 재실행하면 자동으로 들어온다.
+#   2026-08-27 회의는 AS_OF를 8/26에서 8/31로 올리면서 이렇게 들어왔다.
 MPC_DATES = (
     "20240111", "20240222", "20240412", "20240523",
     "20240711", "20240822", "20241011", "20241128",
@@ -110,6 +114,41 @@ def ensure_changes_in_schedule(changes: list[tuple[str, float, float]],
     if missing:
         raise RuntimeError(
             f"기준금리 변경일이 금통위 일정에 없다: {missing} — MPC_DATES 확인 필요")
+
+
+BOND_MAX_LAG_DAYS = 7   # 국고채 마지막 호가일이 AS_OF에서 이보다 뒤처지면 중단
+
+
+def ensure_bond_coverage(days: list[str], as_of: date,
+                         max_lag_days: int = BOND_MAX_LAG_DAYS) -> None:
+    """국고채(1년·3년) 공통 영업일이 AS_OF 근처까지 실제로 와 있는지 검사한다.
+
+    기준금리 계열은 ensure_base_rate_coverage가 보지만, 채권 계열은 한쪽 만기만 늦게
+    실리거나 응답이 잘려도 조용히 짧아진다. 그러면 새 결정일이 표에서 빠지고도 정상
+    출력처럼 보인다 — AS_OF를 올려 최신 결정일을 넣는 것이 목적인 스크립트라 치명적이다.
+    """
+    if not days:
+        raise RuntimeError("국고채 공통 영업일이 비었다 — ECOS 817Y002 조회 결과를 확인하라.")
+    last = datetime.strptime(days[-1], "%Y%m%d").date()
+    lag = (as_of - last).days
+    if lag < 0:
+        raise RuntimeError(f"국고채 마지막 호가일({days[-1]})이 AS_OF({as_of})보다 뒤다.")
+    if lag > max_lag_days:
+        raise RuntimeError(
+            f"국고채 마지막 호가일({days[-1]})이 AS_OF({as_of})보다 {lag}일 뒤처진다"
+            f"(허용 {max_lag_days}일) — 계열 갱신 지연이거나 응답이 잘렸다.")
+
+
+def ensure_change_days_quoted(changes: list[tuple[str, float, float]],
+                              moves: dict[str, float]) -> None:
+    """기준금리 변경일마다 국고 3년 Δ가 있어야 한다. 없으면 집계 대신 중단한다.
+
+    시세 없는 변경일을 건너뛰고 '±3bp 밖'으로 세면 핵심 결론이 조용히 틀어진다.
+    """
+    missing = [d for d, _, _ in changes if d not in moves]
+    if missing:
+        raise RuntimeError(
+            f"기준금리 변경일에 국고채 시세가 없다: {missing} — ECOS 817Y002 갱신을 확인하라.")
 
 
 def find_change_days(base: dict[str, float]) -> list[tuple[str, float, float]]:
@@ -175,6 +214,7 @@ def main() -> None:
 
     base_days = sorted(base)
     days = sorted(set(y3) & set(y1))      # 두 만기가 모두 호가된 영업일만 쓴다.
+    ensure_bond_coverage(days, AS_OF)     # 채권 계열이 AS_OF 근처까지 왔는지.
     d3 = daily_moves_bp(days, y3)
     d1 = daily_moves_bp(days, y1)
 
@@ -189,6 +229,7 @@ def main() -> None:
     ensure_base_rate_coverage(base_days, START, AS_OF)
     changes = find_change_days(base)
     ensure_changes_in_schedule(changes)
+    ensure_change_days_quoted(changes, d3)   # 변경일마다 3년물 Δ가 있어야 한다.
     if not changes:
         print("  경고: 조회 구간에서 기준금리 변경이 0회다 — 계열 누락이거나 실제로 "
               "무변경이다. ECOS 원계열을 눈으로 확인하라.")
@@ -236,17 +277,15 @@ def main() -> None:
     print("\n=== 기준금리 변경일 상세 ===")
     small = 0
     for d, p, n in changes:
-        move = d3.get(d)
-        if move is None:
-            print(f"  {d}  {p:.2f}% → {n:.2f}%  (채권 시세 없음)")
-            continue
+        move = d3[d]   # ensure_change_days_quoted가 존재를 보장한다.
         tag = ""
         if abs(move) <= SMALL_BP:
             small += 1
         else:
-            tag = f"  ← 유일한 예외 (평상일 {percentile_rank(normal_abs, abs(move)):.1f}백분위)"
+            tag = f"  ← ±{SMALL_BP:.0f}bp 밖 (평상일 {percentile_rank(normal_abs, abs(move)):.1f}백분위)"
         print(f"  {d}  {p:.2f}% → {n:.2f}% ({decision_label(p, n)})  Δ3y {move:+.1f}bp{tag}")
-    print(f"  변경일 {len(changes)}회 중 |Δ3y| ≤ {SMALL_BP:.0f}bp가 {small}회")
+    print(f"  변경일 {len(changes)}회 중 |Δ3y| ≤ {SMALL_BP:.0f}bp가 {small}회, "
+          f"밖이 {len(changes) - small}회")
 
     # ---------------------------------------------------------------- 5. 회의 사이 리프라이싱
     print(f"\n=== 하루 |Δ3y| 상위 {TOP_N}일 ===")

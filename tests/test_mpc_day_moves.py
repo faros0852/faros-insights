@@ -12,6 +12,8 @@ from analyses.mpc_day_moves import (
     daily_moves_bp,
     decision_label,
     ensure_base_rate_coverage,
+    ensure_bond_coverage,
+    ensure_change_days_quoted,
     ensure_changes_in_schedule,
     ensure_schedule_horizon,
     find_change_days,
@@ -75,13 +77,44 @@ class EnsureChecksTest(unittest.TestCase):
                                       date(2024, 12, 31))
 
     def test_normal_lag_passes(self):
-        # 이 계열은 며칠 늦게 갱신되는 것이 정상이다(expected는 3일 지연).
+        # 이 계열은 며칠 늦게 갱신되는 것이 정상이다(8/26 vintage에서는 3일 지연이었다).
         ensure_base_rate_coverage(["20240101", "20260823"], "20240101",
                                   date(2026, 8, 26))
 
     def test_empty_series_raises(self):
         with self.assertRaisesRegex(RuntimeError, "비어"):
             ensure_base_rate_coverage([], "20240101", date(2024, 1, 2))
+
+
+class BondCoverageTest(unittest.TestCase):
+    """채권 계열이 AS_OF 근처까지 와 있는지 — 한쪽 만기가 늦으면 새 결정일이 조용히 빠진다."""
+
+    def test_recent_tail_passes(self):
+        ensure_bond_coverage(["20260827", "20260828", "20260831"], date(2026, 8, 31))
+        ensure_bond_coverage(["20260828"], date(2026, 8, 31))  # 주말 포함 3일 지연은 정상
+
+    def test_stale_tail_raises(self):
+        with self.assertRaisesRegex(RuntimeError, "뒤처진다"):
+            ensure_bond_coverage(["20260820"], date(2026, 8, 31))
+
+    def test_future_tail_raises(self):
+        with self.assertRaisesRegex(RuntimeError, "뒤다"):
+            ensure_bond_coverage(["20260901"], date(2026, 8, 31))
+
+    def test_empty_raises(self):
+        with self.assertRaisesRegex(RuntimeError, "비었다"):
+            ensure_bond_coverage([], date(2026, 8, 31))
+
+
+class ChangeDaysQuotedTest(unittest.TestCase):
+    """변경일에 3년물 Δ가 없으면 '±3bp 밖'으로 새는 대신 중단해야 한다."""
+
+    def test_all_quoted_passes(self):
+        ensure_change_days_quoted([("20260827", 2.75, 3.0)], {"20260827": -6.1})
+
+    def test_missing_quote_raises(self):
+        with self.assertRaisesRegex(RuntimeError, "20260827"):
+            ensure_change_days_quoted([("20260827", 2.75, 3.0)], {"20260826": 1.0})
 
 
 class DecisionLabelTest(unittest.TestCase):
