@@ -37,11 +37,15 @@ class Observation:
         time: ECOS 원본 시점 문자열. 주기에 따라 형식이 다르다(D=YYYYMMDD, M=YYYYMM).
         value: 관측값.
         unit: 단위 표기(예: "%", "억달러", "원").
+        item_names: ECOS가 행마다 돌려주는 항목명(ITEM_NAME1~4 중 비어 있지 않은 것, 순서대로).
+            항목 코드를 한 자리 잘못 적어 다른 계열을 받았는지 호출부에서 대조하는 데 쓴다.
+            예: ("국고채(3년)",), ("한국은행 기준금리",). 기본값 ()라 예전 호출은 그대로 된다.
     """
 
     time: str
     value: float
     unit: str
+    item_names: tuple[str, ...] = ()
 
     @property
     def as_date(self) -> date:
@@ -169,6 +173,17 @@ class EcosClient:
                     time=row["TIME"],
                     value=float(raw),
                     unit=row.get("UNIT_NAME", "").strip(),
+                    item_names=_item_names(row),
                 )
             )
         return out, len(raw_rows)
+
+
+def _item_names(row: dict) -> tuple[str, ...]:
+    """행의 ITEM_NAME1~4 중 비어 있지 않은 것만 순서대로. 항목 차원이 하나면 길이 1이다."""
+    names = []
+    for k in ("ITEM_NAME1", "ITEM_NAME2", "ITEM_NAME3", "ITEM_NAME4"):
+        v = row.get(k)
+        if v is not None and str(v).strip():
+            names.append(str(v).strip())
+    return tuple(names)
